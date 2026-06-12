@@ -20,12 +20,12 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('dang nhap thanh cong (dung POM)', async ({ page }) => {
-  await loginPage.dangNhap('standard_user', 'secret_sauce');
-  await expect(page).toHaveURL(/inventory/);
+  await loginPage.dangNhap('taikhoandemo2@gmail.com', 'Abc@1234');
+  await expect(page).toHaveURL("https://stg2-auction.tamvietgroup.vn/");
 });
 
 test('dang nhap sai (dung POM)', async () => {
-  await loginPage.dangNhap('standard_user', 'sai_mat_khau');
+  await loginPage.dangNhap('taikhoandemo2@gmail.com', 'sai_mat_khau');
   await expect(loginPage.thongBaoLoi).toBeVisible();
 });
 
@@ -39,3 +39,19 @@ test('dang nhap sai (dung POM)', async () => {
  *
  * Loi giai: tests/solutions/day08-page-object-model.spec.js
  */
+
+// Tự code chức năng đăng nhập có dùng POM
+test("Đăng nhập thành công dùng POM", async ({ page }) => {
+  const loginPage = new LoginPage(page);
+  await loginPage.moTrang();
+  await loginPage.dangNhap('taikhoandemo3@gmail.com', 'Abc@1234');
+  await expect(page).toHaveURL('https://stg2-auction.tamvietgroup.vn/');
+});
+
+// Login sai, kiểm tra lỗi dùng POM
+test("Đăng nhập sai dùng POM", async ({ page }) => {
+  const loginPage = new LoginPage(page);
+  await loginPage.moTrang();
+  await loginPage.dangNhap('taikhoandemo3@gmail.com', 'Abc@123');
+  await loginPage.kiemTraLoi('Tên đăng nhập hoặc mật khẩu không chính xác');
+});

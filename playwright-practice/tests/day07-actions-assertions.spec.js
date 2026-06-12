@@ -22,6 +22,7 @@
  * ============================================================
  */
 import { test, expect } from '@playwright/test';
+import { LoginPage } from '../pages/login.page.js';
 
 test('dang nhap thanh cong vao SauceDemo', async ({ page }) => {
   await page.goto('https://www.saucedemo.com');
@@ -73,22 +74,26 @@ test('login thất bại, hiện tbao lỗi', async ({ page }) => {
 
 //TODO 2: Kiểm tra tài khoản bị khóa sau khi nhập sai 5 lần (case này vẫn đang lỗi)
 test('nhập sai 5 lần, tài khoản bị khóa', async ({ page }) => {
-  await page.goto('https://test-auction.tamvietgroup.vn/login');
+  const loginPage = new LoginPage(page);
+  await loginPage.moTrang();
+  const popup = page.locator('#swal2-html-container');
 
-  for (let i = 0; i < 5; i++) {
-    await page.getByPlaceholder('Nhập số điện thoại hoặc email').fill('taikhoandemo1@gmail.com');
-    await page.getByPlaceholder('Nhập mật khẩu').fill('sai_mat_khau');
-    await page.getByRole('button', { name: 'Đăng nhập' }).click();
+  for (let i = 0; i < 6; i++) {
+    await loginPage.dangNhap('taikhoandemo16@gmail.com', 'sai_mat_khau');
+    await expect(popup).toBeVisible();
 
-    await page.waitForSelector('#swal2-html-container', { state: 'visible' });
+    const popupText = await popup.textContent();
+    console.log(`Lần ${i + 1}: ${popupText}`);
 
-    if (i < 4) {
-      const closeButton = page.locator('.swal2-confirm');
-      await closeButton.click();
-      await page.locator('#swal2-html-container').waitFor({ state: 'hidden' });
+    if (i < 5) {
+      await expect(popup).toContainText('Tên đăng nhập hoặc mật khẩu không chính xác');
+      await page.locator('.swal2-deny').click();
+      await expect(popup).toBeHidden();
     }
   }
-  await expect(page.locator('#swal2-html-container')).toContainText('Tài khoản của bạn tạm thời bị khóa do nhập sai thông tin đăng nhập quá 5 lần. Vui lòng thử lại sau 3 phút.');
+
+  await expect(popup).toContainText('Tài khoản của bạn');
+  await expect(popup).toContainText('tạm thời bị khóa');
 });
 
 // TODO 3: Kiểm tra đăng nhập thành công
