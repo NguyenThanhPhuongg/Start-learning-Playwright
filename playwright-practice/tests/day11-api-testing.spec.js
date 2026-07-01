@@ -42,3 +42,5 @@ test('POST tao user moi tra ve 201', async ({ request }) => {
  *
  * Loi giai: tests/solutions/day11-api-testing.spec.js
  */
+
+//TODO 1: Test GET user cụ thể

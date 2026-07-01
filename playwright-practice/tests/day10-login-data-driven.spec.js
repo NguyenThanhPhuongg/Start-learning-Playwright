@@ -42,3 +42,26 @@ for (const tc of boDuLieu) {
  *
  * Loi giai: tests/solutions/day10-login-data-driven.spec.js
  */
+
+//TODO 1: Tạo bộ data test
+const dataTest = [
+  {username: 'taikhoandemo1@gmail.com', password: 'Abc@1234', expected: 'thanhcong'},
+  {username: 'taikhoandemo2@gmail.com', password: 'sai_mat_khau', expected: 'loi', errorMessage: 'Tên đăng nhập hoặc mật khẩu không chính xác'},
+  {username: 'taikhoandemo3@gmail.com', password: '', expected: 'loi', errorMessage: 'Không được bỏ trống'}
+];
+
+//TODO 2: Dùng vòng lặp để chạy qua từng bộ data
+for (const data of dataTest) {
+  test(`Đăng nhập với username: ${data.username} và password: ${data.password} mong đợi: ${data.expected}`, async ({ page }) => {
+    const loginPage = new LoginPage(page);
+    await loginPage.moTrang();
+    await loginPage.dangNhap(data.username, data.password);
+    if (data.expected === 'thanhcong') {
+      await expect(page).toHaveURL('https://stg2-auction.tamvietgroup.vn/');
+    } else {
+      await expect(loginPage.thongBaoLoi).toBeVisible();
+      await expect(loginPage.thongBaoLoi).toContainText(data.errorMessage);
+    }
+  })
+  };
+

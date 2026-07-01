@@ -18,7 +18,7 @@ export class LoginPage {
     this.oPassword = page.getByPlaceholder('Nhập mật khẩu');
     this.nutLogin = page.getByRole('button', { name: 'Đăng nhập' });
     // this.thongBaoLoi = page.locator('[data-test="error"]');
-    this.thongBaoLoi = page.getByText('Tên đăng nhập hoặc mật khẩu không chính xác').nth(1);
+    this.thongBaoLoi = page.locator('p.text-danger');
   }
 
   // Mo trang dang nhap
